@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScorePadi: JAMB and WAEC Practice</title>
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--text:#17211b;--muted:#5d6b62;--accent:#0b7a43}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1512;--card:#18211c;--text:#e8efe9;--muted:#93a39a;--accent:#3ccf85}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:720px;padding:16px;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+h1{margin:8px 0 0;color:var(--accent)}
+.muted{color:var(--muted);font-size:14px}
+nav,.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+nav a,button{padding:8px 14px;border:1px solid var(--accent);border-radius:20px;background:none;color:var(--accent);font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
+button.on{background:var(--accent);color:var(--bg)}
+input{width:100%;padding:12px;border:1px solid var(--muted);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
+article{background:var(--card);padding:14px;border-radius:12px;margin:10px 0}
+article a{color:var(--text);font-weight:600;text-decoration:none}
+select{padding:10px;border-radius:10px;background:var(--card);color:var(--text);font:inherit;margin-right:8px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;border-radius:10px;color:var(--text)}
+.opt.on{color:var(--bg)}.opt.right{border:3px solid #1a9c55}.opt.wrong{border:3px solid #d13b3b}
+img{max-width:100%}[hidden]{display:none}
+</style>
+</head>
+<body>
+<h1>ScorePadi</h1>
+<p class="muted">Free JAMB and WAEC practice. <span id="updated"></span></p>
+<div class="tabs" id="menu"><button data-v="practice" class="on">Practice</button><button data-v="mock">Mock exam</button><button data-v="news">News</button></div>
+<section id="practice">
+  <select id="subject"></select><select id="year"></select><button id="start">Start practice</button>
+</section>
+<section id="mock" hidden>
+  <p>All four subjects, 2 hours, scored out of 400. It uses as many questions as the bank has, up to 60 for English and 40 for each of the others.</p>
+  <button id="startMock">Start mock exam</button>
+</section>
+<section id="quiz"></section>
+<section id="news" hidden>
+<nav>
+  <a href="https://efacility.jamb.gov.ng" target="_blank" rel="noopener">JAMB e-Facility</a>
+  <a href="https://www.jamb.gov.ng" target="_blank" rel="noopener">JAMB website</a>
+  <a href="https://www.waecdirect.org" target="_blank" rel="noopener">Check WAEC result</a>
+</nav>
+<input id="search" type="search" placeholder="Search news (result, registration, timetable...)">
+<div class="tabs" id="tabs"></div>
+<main id="list">Loading...</main>
+</section>
+<p class="muted">Independent site, not affiliated with JAMB or WAEC. Confirm important news on the official websites.</p>
+<script>
+let stories = [], topic = "All";
+const $ = id => document.getElementById(id);
+function el(tag, text, cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function render(){
+  const q = $("search").value.toLowerCase();
+  const shown = stories.filter(s => (topic==="All"||s.topic===topic) && s.title.toLowerCase().includes(q));
+  $("list").replaceChildren(...shown.map(s => {
+    const card = document.createElement("article"), link = el("a", s.title);
+    link.href = s.link; link.target = "_blank"; link.rel = "noopener";
+    const info = [s.topic, s.source, new Date(s.date).toLocaleDateString("en-NG",{dateStyle:"medium"})].filter(Boolean).join(" · ");
+    card.append(link, el("div", info, "muted"));
+    return card;
+  }));
+  if(!shown.length) $("list").textContent = "No stories found.";
+}
+function tabs(){
+  $("tabs").replaceChildren(...["All",...new Set(stories.map(s=>s.topic))].map(t => {
+    const b = el("button", t, t===topic ? "on" : "");
+    b.onclick = () => {topic=t; tabs(); render()};
+    return b;
+  }));
+}
+fetch("news.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
+  stories=d.stories; $("updated").textContent="Updated "+new Date(d.updated).toLocaleString("en-NG");
+  tabs(); render();
+}).catch(()=>$("list").textContent="No news yet. Run the bot first.");
+$("search").oninput = render;
+
+let bank=[], run=null, clock=null;
+const NAMES=["English","Mathematics","Physics","Chemistry"];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function button(text,fn,cls){const b=el("button",text,cls);b.onclick=fn;return b}
+function show(view){
+  if(run && !run.done && !confirm("Leave this test? Your answers will be lost.")) return;
+  clearInterval(clock); run=null; $("quiz").replaceChildren();
+  ["practice","mock","news"].forEach(v=>$(v).hidden=v!==view);
+  [...$("menu").children].forEach(b=>b.className=b.dataset.v===view?"on":"");
+}
+[...$("menu").children].forEach(b=>b.onclick=()=>show(b.dataset.v));
+function years(){
+  const list=[...new Set(bank.filter(q=>q.subject===$("subject").value&&q.year).map(q=>q.year))].sort().reverse();
+  $("year").replaceChildren(new Option("All years",""),...list.map(y=>new Option(y,y)));
+}
+function begin(list,mock){
+  if(!list.length) return alert("No questions yet for this choice.");
+  run={list,mock,i:0,picks:{},done:false,end:Date.now()+7200000};
+  clearInterval(clock);
+  if(mock) clock=setInterval(()=>{ if(Date.now()>=run.end) finish(); else if($("time")) $("time").textContent=left() },1000);
+  draw();
+}
+const left=()=>{const s=Math.max(0,Math.round((run.end-Date.now())/1000));return "Time left "+[s/3600,s/60%60,s%60].map(n=>String(Math.floor(n)).padStart(2,"0")).join(":")};
+function card(q,i){
+  const c=document.createElement("article"), pick=run.picks[i];
+  c.append(el("div",[q.subject,q.exam,q.year].filter(Boolean).join(" · ")+" · Question "+(i+1)+" of "+run.list.length,"muted"),el("p",q.text));
+  if(q.image){const m=document.createElement("img");m.src=q.image;m.alt="Question diagram";c.append(m)}
+  const reveal=run.done||(!run.mock&&pick);
+  for(const [k,v] of Object.entries(q.options)){
+    let cls="opt"+(pick===k?" on":"");
+    if(reveal) cls="opt"+(k===q.answer?" right":k===pick?" wrong":"");
+    const mark=reveal?(k===q.answer?"  ✓":k===pick?"  ✗":""):"";
+    c.append(button(k+". "+v+mark,()=>{ if(!reveal){run.picks[i]=k;draw()} },cls));
+  }
+  return c;
+}
+function draw(){
+  const nodes=[];
+  if(run.mock){const t=el("p",left(),"muted");t.id="time";nodes.push(t)}
+  nodes.push(card(run.list[run.i],run.i));
+  const bar=el("div","","tabs");
+  if(run.i>0) bar.append(button("Previous",()=>{run.i--;draw()}));
+  if(run.i<run.list.length-1) bar.append(button("Next",()=>{run.i++;draw()}));
+  bar.append(button("Submit",()=>{ if(confirm("Submit now?")) finish() },"on"));
+  nodes.push(bar);
+  $("quiz").replaceChildren(...nodes);
+}
+function finish(){
+  clearInterval(clock); run.done=true;
+  const by={};
+  run.list.forEach((q,i)=>{const s=by[q.subject]||(by[q.subject]=[0,0]);s[1]++;if(run.picks[i]===q.answer)s[0]++});
+  const right=Object.values(by).reduce((n,s)=>n+s[0],0);
+  const nodes=[el("h2",run.mock?"Score: "+Math.round(Object.values(by).reduce((n,s)=>n+100*s[0]/s[1],0))+" / 400":"Score: "+right+" / "+run.list.length)];
+  for(const [name,s] of Object.entries(by)) nodes.push(el("p",name+": "+s[0]+" of "+s[1]));
+  nodes.push(...run.list.map(card));
+  $("quiz").replaceChildren(...nodes); scrollTo(0,0);
+}
+$("subject").replaceChildren(...NAMES.map(n=>new Option(n,n)));
+$("subject").onchange=years;
+$("start").onclick=()=>begin(shuffle(bank.filter(q=>q.subject===$("subject").value&&(!$("year").value||q.year===$("year").value))).slice(0,40),false);
+$("startMock").onclick=()=>begin(NAMES.flatMap(n=>shuffle(bank.filter(q=>q.subject===n)).slice(0,n==="English"?60:40)),true);
+fetch("questions.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{bank=d;years()});
+</script>
+</body>
+</html>

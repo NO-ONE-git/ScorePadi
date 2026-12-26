@@ -1,0 +1,39 @@
+name: Update news
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 */3 * * *"   # every 3 hours
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Collect questions (only when you press Run workflow)
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          ALOC_API_KEY: ${{ secrets.ALOC_API_KEY }}
+        run: |
+          python3 bot.py questions
+          git config user.name "ScorePadi bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add site/questions.json
+          git commit -m "Add new questions"
+          git push
+      - run: python3 bot.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,170 @@
+[
+ {
+  "subject": "English",
+  "exam": "SAMPLE",
+  "year": "",
+  "text": "Choose the word nearest in meaning to 'abundant'.",
+  "options": {
+   "A": "scarce",
+   "B": "plentiful",
+   "C": "costly",
+   "D": "hidden"
+  },
+  "answer": "B",
+  "image": ""
+ },
+ {
+  "subject": "English",
+  "exam": "SAMPLE",
+  "year": "",
+  "text": "Neither of the boys ___ present yesterday.",
+  "options": {
+   "A": "were",
+   "B": "are",
+   "C": "was",
+   "D": "have been"
+  },
+  "answer": "C",
+  "image": ""
+ },
+ {
+  "subject": "English",
+  "exam": "SAMPLE",
+  "year": "",
+  "text": "Choose the word opposite in meaning to 'expand'.",
+  "options": {
+   "A": "contract",
+   "B": "extend",
+   "C": "enlarge",
+   "D": "stretch"
+  },
+  "answer": "A",
+  "image": ""
+ },
+ {
+  "subject": "Mathematics",
+  "exam": "SAMPLE",
+  "year": "",
+  "text": "Solve 3x - 7 = 14.",
+  "options": {
+   "A": "5",
+   "B": "6",
+   "C": "7",
+   "D": "8"
+  },
+  "answer": "C",
+  "image": ""
+ },
+ {
+  "subject": "Mathematics",
+  "exam": "SAMPLE",
+  "year": "",
+  "text": "What is 15% of 200?",
+  "options": {
+   "A": "15",
+   "B": "30",
+   "C": "35",
+   "D": "45"
+  },
+  "answer": "B",
+  "image": ""
+ },
+ {
+  "subject": "Mathematics",
+  "exam": "SAMPLE",
+  "year": "",
+  "text": "Find log10 1000.",
+  "options": {
+   "A": "2",
+   "B": "3",
+   "C": "10",
+   "D": "100"
+  },
+  "answer": "B",
+  "image": ""
+ },
+ {
+  "subject": "Physics",
+  "exam": "SAMPLE",
+  "year": "",
+  "text": "What is the SI unit of force?",
+  "options": {
+   "A": "joule",
+   "B": "watt",
+   "C": "pascal",
+   "D": "newton"
+  },
+  "answer": "D",
+  "image": ""
+ },
+ {
+  "subject": "Physics",
+  "exam": "SAMPLE",
+  "year": "",
+  "text": "A car covers 100 m in 5 s. What is its average speed?",
+  "options": {
+   "A": "20 m/s",
+   "B": "500 m/s",
+   "C": "95 m/s",
+   "D": "0.05 m/s"
+  },
+  "answer": "A",
+  "image": ""
+ },
+ {
+  "subject": "Physics",
+  "exam": "SAMPLE",
+  "year": "",
+  "text": "Which of these is a vector quantity?",
+  "options": {
+   "A": "mass",
+   "B": "velocity",
+   "C": "temperature",
+   "D": "time"
+  },
+  "answer": "B",
+  "image": ""
+ },
+ {
+  "subject": "Chemistry",
+  "exam": "SAMPLE",
+  "year": "",
+  "text": "What is the atomic number of carbon?",
+  "options": {
+   "A": "4",
+   "B": "6",
+   "C": "8",
+   "D": "12"
+  },
+  "answer": "B",
+  "image": ""
+ },
+ {
+  "subject": "Chemistry",
+  "exam": "SAMPLE",
+  "year": "",
+  "text": "A solution with pH 2 is",
+  "options": {
+   "A": "acidic",
+   "B": "neutral",
+   "C": "basic",
+   "D": "a salt"
+  },
+  "answer": "A",
+  "image": ""
+ },
+ {
+  "subject": "Chemistry",
+  "exam": "SAMPLE",
+  "year": "",
+  "text": "Which gas is a noble gas?",
+  "options": {
+   "A": "oxygen",
+   "B": "nitrogen",
+   "C": "argon",
+   "D": "chlorine"
+  },
+  "answer": "C",
+  "image": ""
+ }
+]
